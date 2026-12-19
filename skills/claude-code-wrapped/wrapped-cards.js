@@ -1,5 +1,6 @@
-// Mascot rig and its motion clips.
+// Mascot rig and the 12 story cards. Exposes window.WrappedCards.
 // Needs <defs id="parts"> in the page before this script.
+// Pages also use these globals: poseRig, sample, at, rays, seal, label, ellipse, sparkle, ink, white, yellow.
 "use strict";
 const ink = "#171610",
   white = "#fffdf6",
@@ -932,3 +933,777 @@ const lengths = {
 function sample(name, frame) {
   return clips[name](wrap(frame, lengths[name]));
 }
+
+// Card timelines are pure seeks in seconds. Only the changing rig is re-drawn.
+const K = ink,
+  C = "#fff4d7",
+  Y = yellow,
+  L = lav,
+  O = orange;
+const fmt = (n) => n.toLocaleString("en-US"),
+  date = (v) =>
+    new Date(v).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+const span = (s) => date(s.first) + " – " + date(s.last),
+  hour = (s) => (s.favHour % 12 || 12) + (s.favHour >= 12 ? " pm" : " am");
+const esc = (v) => String(v).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+const rect = (x, y, w, h, c, r = 0, line = 0) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}" stroke="${K}" stroke-width="${line}"/>`;
+const line = (d, c = K, w = 2) => p(d, "none", c, w);
+const font = (z, c, width, anchor) =>
+  `font-family="${width ? "Archivo, Arial Black" : "Space Grotesk"}, Arial,sans-serif" font-weight="${width ? 900 : 700}" font-size="${z}" letter-spacing="${-z * (width ? 0.058 : 0.032)}" fill="${c}" text-anchor="${anchor}" ${width ? `textLength="${width}" lengthAdjust="spacingAndGlyphs"` : ""}`;
+const label = (x, y, str, z = 19, c = K, w = 0, a = "middle") =>
+  `<text x="${x}" y="${y}" ${font(z, c, w, a)}>${esc(str)}</text>`;
+const sparkle = (x, y, r, c = Y) =>
+  at(
+    x,
+    y,
+    p("M0 -24 Q2 -2 19 0 Q2 2 0 24 Q-2 2 -19 0 Q-2 -2 0 -24Z", c, K, 2),
+    0,
+    r / 24,
+  );
+const checker = (c, size = 12, n = 36) =>
+  repeat(n, (i) => rect(i * size, (i % 2) * size, size + 0.2, size + 0.2, c));
+const clamp = (u) => Math.max(0, Math.min(1, u));
+const out = (t, d = 0, len = 0.74) => 1 - (1 - clamp((t - d) / len)) ** 6;
+const tr = (x, y, r = 0, s = 1, sy = s) =>
+  `translate(${x} ${y}) rotate(${r}) scale(${s} ${sy})`;
+function stage(bg, duration) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 360 640");
+  svg.setAttribute("class", "scene");
+  svg.style.background = bg;
+  const jobs = [];
+  function bind(fn) {
+    return `data-job="${jobs.push(fn) - 1}"`;
+  }
+  function move(art, fn) {
+    return `<g ${bind((el, t) => el.setAttribute("transform", fn(t)))}>${art}</g>`;
+  }
+  function enter(art, d = 0, x = 0, y = 26, zoom = 0.96) {
+    return `<g ${bind((el, t) => {
+      const k = 1 - out(t, d, 0.8);
+      el.setAttribute("opacity", clamp((t - d) * 8));
+      el.setAttribute(
+        "transform",
+        tr(x * k + 180 * (1 - zoom) * k, y * k, 0, 1 - (1 - zoom) * k),
+      );
+    })}>${art}</g>`;
+  }
+  function title(y, str, z, w, c = K, d = 0, x = 180) {
+    return (
+      `<text x="${x}" y="${y}" ${font(z, c, w, "middle")}>` +
+      str
+        .split(" ")
+        .map((word, i) => {
+          const start = d + i * 0.095;
+          return `<tspan ${bind((el, t) => {
+            // Relative offsets preserve a single centred SVG text chunk.
+            const rise = (a) => z * 0.52 * (1 - out(t, a, 0.64));
+            el.setAttribute("dy", rise(start) - (i ? rise(start - 0.095) : 0));
+            el.setAttribute("opacity", clamp((t - start) * 10));
+          })}>${esc(word)}</tspan>`;
+        })
+        .join(" ") +
+      "</text>"
+    );
+  }
+  function count(x, y, n, z, w, c = K, d = 0.45, prefix = "") {
+    const end = prefix + fmt(n);
+    return enter(
+      `<text x="${x}" y="${y}" ${font(z, c, 0, "middle")} style="font-family:Archivo,Arial Black,Arial,sans-serif;font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums" ${bind(
+        (el, t) => {
+          const value =
+            prefix +
+            fmt(Math.round(n * (1 - (1 - clamp((t - d) / 1.55)) ** 3)));
+          if (el.textContent !== value) {
+            el.textContent = value;
+            el.setAttribute("textLength", (w * value.length) / end.length);
+            el.setAttribute("lengthAdjust", "spacingAndGlyphs");
+          }
+        },
+      )}></text>`,
+      d,
+      0,
+      52,
+      0.91,
+    );
+  }
+  function stars(points, d = 0.2) {
+    return points
+      .map(([x, y, r, c], i) =>
+        move(sparkle(0, 0, r, c), (t) =>
+          tr(
+            x,
+            y + 3 * sin(t / 3 + i * 0.3),
+            9 * sin(t / 4 + i * 0.3),
+            out(t, d + i * 0.12) * (0.94 + 0.09 * sin(t / 2 + i * 0.3)),
+          ),
+        ),
+      )
+      .join("");
+  }
+  function actor(clip, x, y, size, d = 0.25, prop = null) {
+    return `<g ${bind((el, t) => {
+      const f = Math.max(0, t - d) * fps;
+      const pose = typeof clip === "function" ? clip(f) : sample(clip, f);
+      const k = out(t, d, 0.9);
+      el.setAttribute(
+        "transform",
+        tr(x, y + (1 - k) * 105, 0, size * (0.8 + 0.2 * k)),
+      );
+      el.setAttribute("opacity", clamp((t - d) * 6));
+      el.innerHTML =
+        ellipse(0, 164, 88 - (pose.air || 0) * 0.4, 9, "#17161035") +
+        poseRig(pose) +
+        (prop ? prop(pose, f) : "");
+    })}></g>`;
+  }
+  function finish(art) {
+    svg.innerHTML = art;
+    const updates = Array.from(svg.querySelectorAll("[data-job]"), (el) =>
+      jobs[el.dataset.job].bind(null, el),
+    );
+    function seek(t) {
+      for (const update of updates) update(t);
+    }
+    seek(0);
+    return { svg, duration, seek };
+  }
+  return { move, enter, title, count, stars, actor, finish };
+}
+function tape(move, y, c, angle) {
+  return at(
+    180,
+    y,
+    rect(-280, -15, 560, 30, c) +
+      move(checker(K, 15, 40), (t) => tr(-270 - wrap(t * 30, 30), -15)),
+    angle,
+  );
+}
+function yearSeal(move, s, x, y, delay) {
+  return move(seal + label(0, 11, s.last.slice(0, 4), 33, K, 82), (t) =>
+    tr(
+      x,
+      y + 2 * sin(t / 3),
+      -12 + 2 * sin(t / 4) + 55 * (1 - out(t, delay)),
+      0.74 * out(t, delay),
+    ),
+  );
+}
+function intro(s) {
+  const { move, enter, title, stars, actor, finish } = stage(O, 5.6);
+  return finish(
+    move(ellipse(0, 0, 248, 172, C), (t) =>
+      tr(181, 484 + 8 * sin(t / 6), -12, 1 + 0.07 * sin(t / 8)),
+    ) +
+      tape(move, 532, Y, -10) +
+      title(92, "Claude Code", 49, 301) +
+      title(161, "Wrapped", 73, 310, C, 0.25) +
+      stars([
+        [43, 242, 24, C],
+        [313, 365, 15, Y],
+        [66, 435, 13, Y],
+        [75, 204, 9, K],
+      ]) +
+      actor("wave", 165, 335, 1.07, 0.33) +
+      yearSeal(move, s, 286, 238, 0.85) +
+      enter(label(180, 609, span(s), 21), 1.25),
+  );
+}
+function prompts(s) {
+  const { move, enter, title, count, stars, actor, finish } = stage(L, 6.5);
+  return finish(
+    move(
+      p(
+        "M49 39H311Q339 39 339 67V248Q339 276 311 276H223L168 316L178 276H49Q21 276 21 248V67Q21 39 49 39Z",
+        C,
+        K,
+        2.5,
+      ),
+      (t) => tr(0, -12 * (1 - out(t)), 0, 1, 0.92 + 0.08 * out(t)),
+    ) +
+      title(96, "You sent", 39, 164) +
+      count(180, 190, s.prompts, 99, 275, O) +
+      title(244, "prompts", 51, 203, K, 0.78) +
+      stars(
+        [
+          [48, 357, 22, Y],
+          [306, 393, 15, C],
+          [285, 348, 8, K],
+        ],
+        0.76,
+      ) +
+      actor("typing", 180, 404, 0.83, 0.62) +
+      enter(
+        label(180, 581, fmt(s.perDay) + " per active day", 25) +
+          label(180, 610, fmt(s.activeDays) + " active days", 17),
+        1.62,
+      ),
+  );
+}
+function streak(s) {
+  const { move, enter, title, count, actor, finish } = stage(Y, 6.7);
+  return finish(
+    at(
+      180,
+      434,
+      rect(-260, -72, 520, 144, O) +
+        repeat(4, (i) => line("M-260 " + (i * 48 - 72) + "h520", C, 3)) +
+        move(
+          repeat(10, (i) => rect(i * 64, 19, 36, 4, C)),
+          (t) => tr(-270 - wrap(t * 386.64, 64), 0),
+        ),
+      -10,
+    ) +
+      title(72, "Your longest streak", 31, 278) +
+      count(180, 220, s.streak, 176, 216, K, 0.22) +
+      title(269, "days in a row", 41, 245, K, 0.6) +
+      enter(
+        at(
+          300,
+          298,
+          line("M0 139V0", K, 4) +
+            rect(0, 0, 60, 40, C) +
+            checker(K, 10, 6) +
+            at(0, 20, checker(K, 10, 6)),
+          6,
+        ),
+        1.1,
+      ) +
+      actor("run", 150, 365, 0.716, 0.35) +
+      enter(
+        label(180, 566, "Busiest day · " + date(s.busiestDay), 19) +
+          label(180, 609, fmt(s.busiestDayPrompts) + " prompts", 34, K, 215),
+        1.85,
+      ),
+  );
+}
+function projects(s) {
+  const { enter, title, actor, stars, finish } = stage(C, 7);
+  const folder = (v, i) =>
+    enter(
+      at(
+        21,
+        334 + i * 90,
+        p(
+          "M0 10Q0 0 10 0H83L102 15H308Q318 15 318 25V110H0Z",
+          [O, L, Y][i],
+          K,
+          2.4,
+        ) +
+          label(21, 65, i + 1, 20) +
+          label(
+            47,
+            66,
+            v.name,
+            27,
+            K,
+            Math.min(165, v.name.length * 14 + 10),
+            "start",
+          ) +
+          label(296, 66, fmt(v.prompts), 25, K, 0, "end"),
+      ),
+      1 + i * 0.34,
+      -65,
+      32,
+      1,
+    );
+  return finish(
+    title(78, "Top projects", 48, 288) +
+      enter(label(180, 111, "Ranked by prompts", 19), 0.37) +
+      stars([
+        [52, 188, 21, Y],
+        [308, 211, 15, O],
+        [94, 248, 9, L],
+      ]) +
+      actor("celebration", 180, 234, 0.64, 0.65) +
+      s.projects.slice(0, 3).map(folder).join(""),
+  );
+}
+
+// Accessories follow the head. Custom gestures use the rig's wrist tangent.
+function helmet(q, f) {
+  return at(
+    q.x || 0,
+    q.y || 0,
+    p("M-61 -61A61 52 0 0 1 61 -61Z", Y) +
+      p("M-11 -65L-14 -113Q0 -119 14 -113L11 -65Z", Y) +
+      rect(-73, -68, 146, 15, Y, 7, 3) +
+      line("M-43 -82q4 -10 15 -15", white, 5),
+    q.tilt,
+    out(f, 6, 36),
+  );
+}
+function personality(s) {
+  const { move, enter, title, stars, actor, finish } = stage(L, 7);
+  const words = s.personality.split(" "),
+    last = words.pop();
+  return finish(
+    move(rays(Y), (t) => tr(180, 302, t * 4, 1.72 + 0.06 * sin(t / 4))) +
+      title(77, words.join(" "), 46, 279) +
+      title(141, last, 72, 255, K, 0.23) +
+      stars([
+        [37, 204, 16, C],
+        [313, 355, 19, C],
+        [304, 385, 8, K],
+      ]) +
+      actor(
+        (f) => ({
+          ...idle(f),
+          ...transition(f, [
+            [25, 47, "proud"],
+            [141, 163, "wave"],
+          ]),
+        }),
+        180,
+        282,
+        0.84,
+        0.38,
+        s.personality.endsWith("Builder") ? helmet : null,
+      ) +
+      repeat(24, (i) =>
+        move(
+          rect(
+            0,
+            (-79 * s.hours[i]) / s.hours[s.favHour],
+            9,
+            (79 * s.hours[i]) / s.hours[s.favHour],
+            i === s.favHour ? O : K,
+            3,
+          ),
+          (t) => tr(31 + i * 12.6, 510, 0, 1, out(t, 1 + i * 0.046)),
+        ),
+      ) +
+      enter(
+        label(180, 562, "Peak hour · " + hour(s), 30, K, 231) +
+          label(
+            180,
+            598,
+            fmt(s.hours[s.favHour]) + " prompts in that hour",
+            18,
+          ),
+        2,
+      ),
+  );
+}
+function lines(s) {
+  const { move, enter, title, count, stars, actor, finish } = stage(O, 6.6);
+  return finish(
+    title(78, "Claude wrote", 42, 259) +
+      count(180, 180, s.linesWritten, 96, 309, C, 0.32) +
+      title(233, "lines", 58, 151, K, 0.65) +
+      repeat(5, (i) =>
+        move(
+          rect(-133, -13, 266, 26, i % 2 ? Y : C, 3, 2.5) +
+            line("M-120 0h16m9 0h45m9 0h13m9 0h64m9 0h23", K, 5),
+          (t) => tr(180, 513 - i * 23, 0, out(t, 0.53 + i * 0.16), 1),
+        ),
+      ) +
+      actor(
+        (f) => ({
+          ...idle(f),
+          ...transition(f, [
+            [14, 31, "focused"],
+            [68, 90, "happy"],
+          ]),
+          right: [82, 29, 120, 13, 120, -18 + 6 * sin(f / 80), "fist"],
+        }),
+        180,
+        322,
+        0.54,
+        0.68,
+        helmet,
+      ) +
+      stars([
+        [70, 304, 17, Y],
+        [285, 366, 24, C],
+      ]) +
+      enter(
+        label(180, 589, fmt(s.filesTouched) + " files touched", 29, K, 251),
+        1.94,
+      ),
+  );
+}
+const genres = {
+  md: "Plan-core",
+  tsx: "React Rock",
+  html: "Markup Soul",
+  py: "Snake Jazz",
+  mjs: "Node Wave",
+  ts: "Typed Punk",
+  js: "Script Pop",
+  css: "Style House",
+  json: "Data Ambient",
+  sh: "Shell Metal",
+};
+const genre = (ext) => genres[ext] || ext.toUpperCase() + " Indie";
+function treemap(items, x, y, w, h) {
+  if (items.length < 2) return items.map((v) => ({ ...v, x, y, w, h }));
+  const f = items[0].n / items.reduce((a, v) => a + v.n, 0);
+  return w >= h
+    ? [
+        { ...items[0], x, y, w: w * f, h },
+        ...treemap(items.slice(1), x + w * f, y, w - w * f, h),
+      ]
+    : [
+        { ...items[0], x, y, w, h: h * f },
+        ...treemap(items.slice(1), x, y + h * f, w, h - h * f),
+      ];
+}
+function phones(q) {
+  return at(
+    q.x || 0,
+    q.y || 0,
+    p("M-80 -4C-86 -150 86 -150 80 -4", "none", C, 10) +
+      ellipse(-80, 4, 17, 27, O, K, 3) +
+      ellipse(80, 4, 17, 27, O, K, 3),
+    q.tilt || 0,
+  );
+}
+function langGenres(s) {
+  const { move, enter, title, actor, stars, finish } = stage(K, 7.2);
+  const tiles = treemap(
+    s.languages.map(([ext, n]) => ({ ext, n })),
+    22,
+    132,
+    316,
+    322,
+  );
+  const bop = (f) => ({ ...idle(f * 3.2), m: "happy", tilt: 6 * sin(f / 52) });
+  return finish(
+    title(70, "Your top genres", 40, 290, C) +
+      enter(label(180, 103, "if file types were music", 18, C), 0.3) +
+      tiles
+        .map((v, i) => {
+          const w = v.w - 6,
+            h = v.h - 6,
+            z = Math.min(54, w * 0.3, h * 0.42);
+          return move(
+            at(
+              -w / 2,
+              -h / 2,
+              rect(0, 0, w, h, [O, Y, L, C, O, L][i % 6], 10, 2.5) +
+                label(12, z + 8, "." + v.ext, z, K, 0, "start") +
+                (h > 62
+                  ? label(
+                      12,
+                      z + 28,
+                      genre(v.ext),
+                      Math.min(15, w / 9),
+                      K,
+                      0,
+                      "start",
+                    )
+                  : "") +
+                label(
+                  w - 10,
+                  h - 10,
+                  fmt(v.n),
+                  Math.min(18, w / 5),
+                  K,
+                  0,
+                  "end",
+                ),
+            ),
+            (t) =>
+              tr(v.x + v.w / 2, v.y + v.h / 2, 0, out(t, 0.45 + i * 0.16, 0.6)),
+          );
+        })
+        .join("") +
+      stars(
+        [
+          [318, 488, 16, Y],
+          [44, 520, 11, O],
+        ],
+        1.6,
+      ) +
+      enter(
+        p("M150 462H210L272 584H88Z", Y, "none") + ellipse(180, 584, 92, 13, Y),
+        0.95,
+        0,
+        -20,
+        1,
+      ) +
+      move(ellipse(0, 0, 92, 13, "#17161040"), (t) =>
+        tr(180, 584, 0, 1 + 0.04 * sin(t / 0.6), 1),
+      ) +
+      actor(bop, 180, 512, 0.4, 1.1, phones) +
+      enter(
+        label(
+          180,
+          618,
+          genre(s.languages[0][0]) + " topped your charts",
+          20,
+          C,
+        ),
+        2.1,
+      ),
+  );
+}
+
+const toolName = (t) => t.replace(/^chrome · /, "");
+function toolLift(s) {
+  const { enter, title, count, stars, actor, finish } = stage(Y, 7);
+  const [[name, n], [second, m]] = s.tools;
+  const A = [80, 30, 104, 22, 96, 44],
+    B = [85, 16, 103, -44, 107, -81];
+  function lift(f) {
+    const k = ease(f, 42, 88),
+      wob = k * 1.6 * sin(f / 9);
+    const spec = A.map((v, i) => mix(v, B[i], k) + (i === 5 ? wob : 0));
+    const y = mix(24, 0, ease(f, 30, 70)),
+      legSpec = [52, 95, 51, 139 - y, 0];
+    return {
+      ...both([...spec, "fist"], legSpec),
+      y,
+      sy: mix(0.9, 1, k),
+      ...transition(f, [
+        [20, 34, "focused"],
+        [96, 114, "proud"],
+      ]),
+    };
+  }
+  function barbell(q) {
+    const [, , ex, ey, x, y] = q.right,
+      len = Math.hypot(x - ex, y - ey);
+    const gy = (q.y || 0) + y + (18 * (y - ey)) / len;
+    const plate = (sx) =>
+      rect(sx * 150 - 12, -42, 24, 84, O, 6, 3) +
+      rect(sx * 176 - 8, -30, 16, 60, L, 5, 3);
+    return at(0, gy, rect(-196, -4, 392, 8, K, 4) + plate(-1) + plate(1));
+  }
+  return finish(
+    title(68, "Bash did the", 44, 258) +
+      title(122, "heavy lifting", 50, 300, K, 0.2) +
+      count(180, 214, n, 82, 222, K, 0.5) +
+      enter(label(180, 246, "commands run", 22), 1) +
+      stars(
+        [
+          [40, 300, 18, O],
+          [322, 318, 14, C],
+          [300, 272, 8, K],
+        ],
+        1.2,
+      ) +
+      actor(lift, 180, 410, 0.6, 0.55, barbell) +
+      enter(
+        label(
+          180,
+          566,
+          Math.round(n / m) +
+            "× more than " +
+            toolName(second) +
+            ", the runner-up",
+          19,
+          K,
+          0,
+        ),
+        2.2,
+      ) +
+      enter(label(180, 598, toolName(second) + " · " + fmt(m), 17), 2.4),
+  );
+}
+
+function words(s) {
+  const { enter, title, actor, stars, finish } = stage(L, 6.8);
+  const top = Object.entries(s.words)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+  return finish(
+    title(74, "You said it", 51, 259) +
+      enter(label(180, 108, "Prompts containing each word", 18), 0.26) +
+      top
+        .map(([word, n], i) => {
+          const c = i === 1 ? K : i ? Y : C;
+          return enter(
+            at(
+              i === 1 ? 201 : 159,
+              175 + i * 92,
+              p(
+                "M-89 -40H89A40 40 0 0 1 89 40H-37L-77 60L-68 40H-89A40 40 0 0 1 -89 -40Z",
+                c,
+                K,
+                2.4,
+              ) +
+                label(-100, 14, word, 44, i === 1 ? C : K, 96, "start") +
+                label(101, 13, fmt(n), 35, i === 1 ? Y : K, 0, "end"),
+              i === 1 ? 5 : -5,
+            ),
+            0.48 + i * 0.42,
+            i === 1 ? 45 : -45,
+            35,
+            0.87,
+          );
+        })
+        .join("") +
+      actor("wave", 166, 489, 0.73, 1.03) +
+      stars(
+        [
+          [64, 478, 21, C],
+          [300, 512, 16, Y],
+        ],
+        1.67,
+      ),
+  );
+}
+function interrupts(s) {
+  const { move, enter, title, count, actor, stars, finish } = stage(O, 6.2);
+  function stop(f) {
+    const k = ease(f, 22, 48);
+    return {
+      ...idle(f),
+      ...transition(f, [
+        [20, 37, "shocked"],
+        [98, 116, "focused"],
+      ]),
+      right: [
+        88,
+        20,
+        111 + 15 * k,
+        3,
+        119,
+        46 - 81 * k,
+        "relaxed",
+        -1,
+        "palm",
+        k,
+      ],
+    };
+  }
+  return finish(
+    title(94, "Hold it!", 79, 263) +
+      count(180, 218, s.interrupts, 135, 169, C, 0.46) +
+      title(267, "interruptions", 41, 262, K, 0.74) +
+      tape(move, 533, Y, 7) +
+      move(
+        p("M-24 -56H24L56 -24V24L24 56H-24L-56 24V-24Z", K) +
+          rect(-33, -9, 66, 18, C, 3),
+        (t) => tr(302, 338, 8 + 3 * sin(t / 3), 0.74 * out(t, 0.88)),
+      ) +
+      actor(stop, 119, 391, 0.76, 0.28) +
+      stars([
+        [57, 327, 20, Y],
+        [287, 423, 12, C],
+      ]) +
+      enter(
+        label(180, 593, fmt(s.rejections) + " rejections", 30, K, 222),
+        1.73,
+      ),
+  );
+}
+function cost(s) {
+  const { move, enter, title, count, actor, stars, finish } = stage(K, 7.5);
+  const paper = p(
+    "M-150 0H150V296" + repeat(15, () => "l-10 11 -10 -11") + "Z",
+    C,
+    "none",
+  );
+  return finish(
+    rect(15, 35, 330, 14, L, 7) +
+      at(
+        180,
+        42,
+        move(paper, (t) => tr(0, 0, 0, 1, 0.18 + 0.82 * out(t, 0, 1.32))),
+      ) +
+      title(106, "Estimated cost", 35, 244, K, 0.3) +
+      enter(
+        repeat(
+          22,
+          (i) =>
+            rect(51 + i * 12, 128, 7, 2, K) + rect(51 + i * 12, 247, 7, 2, K),
+        ),
+        0.52,
+      ) +
+      count(180, 222, s.cost, 95, 246, K, 0.6, "$") +
+      enter(
+        label(180, 285, fmt(s.tokens) + " tokens", 21) +
+          label(180, 314, "At $4 per million tokens", 16),
+        1.52,
+      ) +
+      ellipse(180, 518, 157, 155, L) +
+      actor(
+        (f) => ({
+          ...idle(f),
+          ...transition(f, [
+            [18, 33, "shocked"],
+            [58, 78, "nervous"],
+          ]),
+          tilt: -5 + sin(f / 43) * 2,
+        }),
+        180,
+        453,
+        0.92,
+        0.83,
+      ) +
+      stars(
+        [
+          [74, 418, 20, Y],
+          [290, 511, 17, C],
+          [81, 529, 10, O],
+        ],
+        1.47,
+      ),
+  );
+}
+function summary(s) {
+  const { move, enter, title, actor, stars, finish } = stage(C, 8);
+  const facts = [
+    ["Prompts", fmt(s.prompts)],
+    ["Longest streak", s.streak + " days"],
+    ["Lines written", fmt(s.linesWritten)],
+    ["Top tool", s.tools[0][0]],
+  ];
+  return finish(
+    move(ellipse(0, 0, 303, 207, O), (t) => tr(180, 98 + 4 * sin(t / 4), -7)) +
+      title(68, "Claude Code", 38, 228) +
+      title(128, "Wrapped", 61, 264, C, 0.16) +
+      stars([
+        [43, 203, 21, Y],
+        [274, 185, 10, C],
+      ]) +
+      actor("jump", 151, 239, 0.51, 0.6) +
+      yearSeal(move, s, 288, 261, 1.02) +
+      enter(label(180, 369, s.personality, 29, K, 280), 1.12) +
+      facts
+        .map(([key, value], i) =>
+          enter(
+            at(
+              30,
+              410 + i * 42,
+              line("M0 -23H300", K, 1.5) +
+                label(0, 6, key, 19, K, 0, "start") +
+                label(300, 6, value, 23, K, 0, "end"),
+            ),
+            1.46 + i * 0.23,
+            0,
+            18,
+            1,
+          ),
+        )
+        .join("") +
+      tape(move, 625, O, 0) +
+      enter(label(180, 586, span(s), 18), 2.5),
+  );
+}
+const cards = [
+  intro,
+  prompts,
+  streak,
+  projects,
+  personality,
+  lines,
+  langGenres,
+  toolLift,
+  words,
+  interrupts,
+  cost,
+  summary,
+];
+window.WrappedCards = {
+  cards,
+  create: (index, stats = window.STATS) => cards[index](stats),
+};
