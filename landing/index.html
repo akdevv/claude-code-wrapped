@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your 2026 Claude Code Wrapped</title>
+    <meta
+      name="description"
+      content="Turn your Claude Code history into a shareable 2026 story of prompts, late nights, streaks and token bills. Runs locally on your machine."
+    />
+    <meta name="theme-color" content="#ff592b" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta property="og:title" content="Your 2026 Claude Code Wrapped" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="A year of prompts, late nights, streaks and token bills in one shareable story."
+    />
+    <meta property="og:image" content="og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Claude Code Wrapped: a sunburst mascot next to animated story cards."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Your 2026 Claude Code Wrapped" />
+    <meta
+      name="twitter:description"
+      content="Play back your year in Claude Code."
+    />
+    <meta name="twitter:image" content="og.png" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap"
+    />
+    <style>
+      :root {
+        --ink: #15140f;
+        --paper: #fff2ce;
+        --orange: #ff592b;
+        --yellow: #ffe345;
+        --display: Archivo, Impact, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.45 "Instrument Sans",
+          system-ui,
+          sans-serif;
+      }
+      body:after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        opacity: 0.135;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='1' d='M0 0h155v155H0z'/%3E%3C/svg%3E");
+        mix-blend-mode: multiply;
+      }
+      svg {
+        display: block;
+        overflow: visible;
+      }
+      button,
+      a {
+        color: inherit;
+      }
+      button {
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+        background: none;
+        border: 2px solid;
+        border-radius: 99px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0;
+      }
+      button:hover {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      :focus-visible {
+        outline: 4px solid #2445f8;
+        outline-offset: 4px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      /* hero */
+      .hero {
+        background: var(--orange);
+        border-bottom: 2px solid;
+        overflow: hidden;
+      }
+      .poster {
+        width: min(100%, 1440px);
+        margin: auto;
+        position: relative;
+        container-type: inline-size;
+      }
+      .content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: max(540px, 48cqw);
+        padding: 4.5cqw 0 4cqw 6cqw;
+        width: 55%;
+      }
+      .kicker,
+      .sample {
+        font: 700 15px var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .kicker {
+        font-size: clamp(12px, 1.05cqw, 15px);
+        letter-spacing: 0.1em;
+        gap: 1em;
+      }
+      .kicker:before,
+      .sample:before {
+        content: "";
+        width: 3em;
+        height: 1em;
+        background: conic-gradient(
+            currentColor 25%,
+            transparent 0 50%,
+            currentColor 0 75%,
+            transparent 0
+          )
+          0 0/1em 1em;
+      }
+      .kicker:after,
+      .sample:after {
+        content: "";
+        height: 2px;
+        flex: 1;
+        background: currentColor;
+      }
+      .kicker a {
+        order: 1;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        letter-spacing: 0.04em;
+      }
+      .kicker a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      h1 {
+        margin: 1.5cqw 0 2.5cqw;
+        font: 900 clamp(62px, 9.6cqw, 140px)/0.87 var(--display);
+        font-stretch: 64%;
+        letter-spacing: -0.04em;
+        text-transform: none;
+      }
+      h1 .line {
+        display: block;
+        white-space: nowrap;
+      }
+      h1 .w {
+        display: inline-block;
+        animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
+        animation-delay: calc(var(--i) * 90ms + 80ms);
+      }
+      h1 .wrapped {
+        position: relative;
+        display: inline-block;
+        color: var(--paper);
+        transform: skewX(-9deg);
+        transform-origin: 0 100%;
+        margin-left: 0.02em;
+        text-shadow: 0.025em 0.035em var(--ink);
+      }
+      h1 .wrapped .w {
+        animation-delay: 280ms;
+      }
+      .seal {
+        text-shadow: none;
+        position: absolute;
+        width: 1em;
+        left: calc(100% + 0.06em);
+        top: -0.04em;
+        transform: skewX(9deg);
+      }
+      .seal svg {
+        width: 100%;
+        transform: rotate(-12deg);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(0.42em);
+        }
+      }
+      .pitch {
+        font-size: max(16px, 1.6cqw);
+        line-height: 1.35;
+        letter-spacing: -0.02em;
+        font-weight: 500;
+        text-wrap: balance;
+        max-width: 39ch;
+      }
+
+      .art {
+        position: absolute;
+        width: 42%;
+        right: 3.5%;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
+      .art svg {
+        width: 100%;
+        clip-path: inset(-50% -30% -30% -2%);
+      }
+
+      .cta {
+        margin-top: max(22px, 2.2cqw);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 100%;
+        gap: 10px;
+        justify-items: start;
+        animation: rise 0.6s 0.32s backwards;
+      }
+      .install {
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 12px 12px 18px;
+        background: var(--ink);
+        color: var(--paper);
+        border-radius: 16px;
+        box-shadow: 0 5px 0 #15140f45;
+        transition: box-shadow 0.2s;
+      }
+      .install:has(.done) {
+        box-shadow: 0 5px 0 var(--yellow);
+      }
+      #command {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+        font: 500 clamp(12px, 1.18cqw, 17px)/1.45 var(--mono);
+        letter-spacing: -0.04em;
+        user-select: all;
+      }
+      #command:before {
+        content: "$ ";
+        color: var(--orange);
+        font-weight: 700;
+        user-select: none;
+      }
+      .copy {
+        flex: none;
+        min-height: max(46px, 3.8cqw);
+        min-width: 7em;
+        padding: 12px;
+        border-radius: 8px;
+        border: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: clamp(14px, 1.25cqw, 18px);
+        transition:
+          background 0.16s,
+          transform 0.16s;
+      }
+      .copy svg,
+      .prompt svg {
+        width: 1.15em;
+        flex: none;
+      }
+      @media (hover: hover) {
+        .copy:not(.done):hover {
+          background: #fff;
+          color: var(--ink);
+        }
+      }
+      .copy:not(.done):active {
+        transform: scale(0.97);
+      }
+      .prompt {
+        min-height: 44px;
+        border: 0;
+        border-radius: 0;
+        gap: 10px;
+        font-size: clamp(14px, 1.2cqw, 18px);
+        color: var(--ink);
+        text-align: left;
+      }
+      .prompt:hover {
+        background: none;
+      }
+      .prompt i {
+        width: 2.1em;
+        height: 2.1em;
+        border-radius: 50%;
+        background: var(--paper);
+        border: 2px solid;
+        display: grid;
+        place-items: center;
+        transition:
+          transform 0.2s,
+          background 0.16s;
+      }
+      .prompt i svg {
+        width: 1em;
+      }
+      .prompt b {
+        font-weight: 500;
+      }
+      .prompt span {
+        text-decoration: underline 2px;
+        text-underline-offset: 4px;
+        transition: text-decoration-color 0.16s;
+      }
+      @media (hover: hover) {
+        .prompt:hover i {
+          transform: rotate(-8deg) scale(1.08);
+        }
+        .prompt:hover span {
+          text-decoration-thickness: 4px;
+        }
+      }
+      .done {
+        background: var(--yellow) !important;
+        color: var(--ink) !important;
+      }
+      .prompt.done {
+        background: none !important;
+      }
+      .prompt.done i {
+        background: var(--yellow);
+      }
+      .prompt.done span {
+        text-decoration-color: transparent;
+      }
+      .done svg {
+        display: none;
+      }
+      .done:before,
+      .prompt.done i:before {
+        content: "";
+        width: 0.85em;
+        height: 0.45em;
+        border: solid currentColor;
+        border-width: 0 0 3px 3px;
+        transform: translateY(-0.12em) rotate(-45deg);
+        animation: confirm 0.3s ease-out;
+      }
+      .prompt.done:before {
+        display: none;
+      }
+      @keyframes confirm {
+        from {
+          scale: 0.4;
+        }
+        65% {
+          scale: 1.25;
+        }
+      }
+      .manual {
+        position: fixed;
+        inset: 35% 5% auto;
+        width: 90%;
+        height: 130px;
+        padding: 12px;
+        z-index: 8;
+      }
+
+      /* card fan */
+      .preview {
+        overflow: clip;
+        padding-top: clamp(30px, 4vw, 60px);
+      }
+      figcaption {
+        width: min(88%, 1240px);
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-weight: 600;
+      }
+      .sample {
+        flex: 1;
+        font-size: clamp(12px, 1.1vw, 15px);
+      }
+      .fan {
+        display: flex;
+        justify-content: center;
+        align-items: start;
+        width: min(100%, 1360px);
+        margin: 0 auto;
+        padding: min(7vw, 96px) 0 min(13vw, 180px);
+        isolation: isolate;
+        container-type: inline-size;
+        perspective: 1600px;
+      }
+      /* .card places it in the fan; the inner .tilt follows the cursor */
+      .card {
+        --dx: 0px;
+        --dr: 0deg;
+        --lift: 0%;
+        --s: 1;
+        width: 18.5%;
+        flex: none;
+        margin: 0 -1%;
+        position: relative;
+        cursor: pointer;
+        border-radius: 1.5cqw;
+        transform-style: preserve-3d;
+        transform: translate(var(--dx), calc(var(--y) + var(--lift)))
+          rotate(calc(var(--r) + var(--dr))) scale(var(--s));
+        transition: transform 0.75s cubic-bezier(0.2, 1.28, 0.32, 1);
+        animation: deal 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+        animation-delay: var(--delay);
+      }
+      .tilt {
+        --rx: 0deg;
+        --ry: 0deg;
+        --mx: 50%;
+        --my: 30%;
+        position: relative;
+        transform: rotateX(var(--rx)) rotateY(var(--ry));
+        transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+        border-radius: 1.5cqw;
+      }
+      .card.on .tilt {
+        transition-duration: 0.12s;
+      }
+      .card .scene {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 9/16;
+        border: 2.5px solid var(--ink);
+        border-radius: 1.5cqw;
+        overflow: hidden;
+        box-shadow: 0 1.4cqw 2cqw -1cqw #15140f70;
+        transition: box-shadow 0.6s;
+      }
+      .tilt:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 1.5cqw;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s;
+        background: radial-gradient(
+          circle at var(--mx) var(--my),
+          #ffffff70,
+          #ffffff00 42%
+        );
+        mix-blend-mode: soft-light;
+      }
+      .card:nth-child(1),
+      .card:nth-child(5) {
+        --y: 16%;
+        --r: -12deg;
+        --delay: 0.32s;
+      }
+      .card:nth-child(2),
+      .card:nth-child(4) {
+        --y: 5%;
+        --r: -6deg;
+        --delay: 0.2s;
+        z-index: 1;
+      }
+      .card:nth-child(3) {
+        --y: 0%;
+        --r: 0deg;
+        --delay: 0.08s;
+        z-index: 2;
+      }
+      .card:nth-child(4) {
+        --r: 6deg;
+      }
+      .card:nth-child(5) {
+        --r: 12deg;
+      }
+      .fan.open .card:not(.on) {
+        --s: 0.95;
+      }
+      .card.on {
+        --r: 0deg !important;
+        --lift: -8%;
+        --s: 1.1;
+        z-index: 5;
+      }
+      .card.on .scene {
+        box-shadow: 0 3cqw 3.4cqw -1.6cqw #15140f70;
+      }
+      .card.on .tilt:after {
+        opacity: 1;
+      }
+      .card .tag {
+        position: absolute;
+        left: 50%;
+        bottom: -1.9cqw;
+        display: flex;
+        align-items: center;
+        gap: 0.55em;
+        white-space: nowrap;
+        font:
+          700 clamp(11px, 1.12cqw, 16px) "Space Grotesk",
+          sans-serif;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        border-radius: 99px;
+        padding: 12px 16px 12px 12px;
+        box-shadow: 0 3px 0 var(--ink);
+        transform: translateX(-50%) rotate(var(--slant, -4deg));
+        transition:
+          transform 0.45s cubic-bezier(0.3, 1.6, 0.4, 1),
+          opacity 0.2s;
+      }
+      .card .tag b {
+        display: grid;
+        place-items: center;
+        width: 1.9em;
+        height: 1.9em;
+        border-radius: 50%;
+        background: var(--orange);
+        font: 700 0.78em var(--mono);
+      }
+      .card:nth-child(even) .tag {
+        --slant: 4deg;
+      }
+      .card:nth-child(3) .tag {
+        background: var(--yellow);
+      }
+      .card.on .tag {
+        background: var(--yellow);
+        transform: translate(-50%, 24%) rotate(-3deg);
+        transition-delay: 0.08s;
+      }
+      .card:focus-visible .scene {
+        outline: 4px solid #2445f8;
+        outline-offset: 4px;
+      }
+      @keyframes deal {
+        from {
+          transform: translateY(65%) rotate(-24deg);
+          opacity: 0;
+        }
+      }
+
+      /* how it works */
+      .details {
+        width: min(88%, 1240px);
+        margin: auto;
+        border-top: 2px solid;
+        padding: clamp(32px, 4vw, 64px) 0;
+      }
+      h2 {
+        font: 800 clamp(44px, 6vw, 84px)/1 var(--display);
+        font-stretch: 68%;
+        letter-spacing: -0.04em;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        margin: clamp(24px, 3vw, 48px) 0 clamp(36px, 5vw, 72px);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5%;
+      }
+      h3 {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        font: 800 clamp(28px, 2.8vw, 40px) var(--display);
+        font-stretch: 68%;
+        margin-bottom: 10px;
+      }
+      h3 b {
+        font: bold 20px var(--mono);
+        display: grid;
+        place-items: center;
+        background: var(--orange);
+        border: 2px solid;
+        border-radius: 50%;
+        width: 42px;
+        height: 42px;
+        box-shadow: 0 3px var(--ink);
+        transform: rotate(-8deg);
+      }
+      .details p {
+        font-size: 18px;
+        max-width: 70ch;
+      }
+      .details code {
+        font: 700 0.86em var(--mono);
+        overflow-wrap: anywhere;
+      }
+      .privacy {
+        border-top: 2px dashed;
+        padding-top: 32px;
+        display: grid;
+        grid-template-columns: 30% 1fr;
+        gap: 5%;
+      }
+      .privacy h3 {
+        white-space: nowrap;
+        align-self: start;
+      }
+
+      /* footer */
+      .outro {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .tape {
+        height: 26px;
+        background: var(--yellow);
+        border-block: 2px solid var(--ink);
+        overflow: hidden;
+      }
+      .tape i {
+        display: block;
+        height: 100%;
+        width: calc(100% + 44px);
+        background: conic-gradient(
+            var(--ink) 25%,
+            transparent 0 50%,
+            var(--ink) 0 75%,
+            transparent 0
+          )
+          0 0/22px 22px;
+        animation: tape 1.4s linear infinite;
+      }
+      @keyframes tape {
+        to {
+          transform: translateX(-44px);
+        }
+      }
+      .legal {
+        width: min(88%, 1240px);
+        margin: auto;
+        padding: 22px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        font: 700 12px var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #fff2ceb0;
+      }
+      .legal .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--paper);
+      }
+      .legal .brand img {
+        width: 48px;
+        height: 48px;
+        display: block;
+      }
+      .legal .brand strong {
+        font: 900 30px/0.9 var(--display);
+        font-stretch: 64%;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .legal .brand strong em {
+        font-style: normal;
+        color: var(--orange);
+      }
+      .legal nav {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      .legal a {
+        text-decoration: none;
+        border-bottom: 2px solid transparent;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .legal a:hover {
+        color: var(--paper);
+        border-color: var(--orange);
+      }
+
+      @media (max-width: 940px) {
+        .install {
+          padding-left: 12px;
+          gap: 6px;
+        }
+        .copy {
+          min-width: 0;
+        }
+        .privacy {
+          display: block;
+        }
+        ol {
+          gap: 20px;
+        }
+        .details p {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 700px) {
+        .content {
+          padding: 3cqw 5cqw 6cqw;
+          width: 100%;
+          min-height: 0;
+        }
+        .kicker {
+          font-size: clamp(12px, 3.2cqw, 15px);
+        }
+        h1 {
+          margin: 4cqw 0 0;
+          font-size: min(18.5cqw, 112px);
+          align-self: center;
+        }
+        .art svg {
+          clip-path: none;
+        }
+        .art {
+          position: static;
+          transform: none;
+          width: min(63cqw, 310px);
+          margin: 7cqw auto 4cqw;
+        }
+        .pitch {
+          max-width: 38ch;
+          align-self: center;
+          text-align: center;
+          font-size: clamp(16px, 4.5cqw, 22px);
+        }
+        .cta {
+          width: 100%;
+          margin-top: 5cqw;
+          justify-items: center;
+        }
+        #command {
+          font-size: clamp(12px, 3.25cqw, 15px);
+        }
+        .copy {
+          width: 44px;
+          height: 44px;
+        }
+        .copy span {
+          position: absolute;
+          clip-path: inset(50%);
+        }
+        .copy svg {
+          width: 20px;
+        }
+        .install {
+          padding-left: 14px;
+          gap: 10px;
+        }
+        figcaption {
+          width: 90%;
+          font-size: 13px;
+          gap: 10px;
+        }
+        .sample {
+          gap: 8px;
+          letter-spacing: 0.03em;
+        }
+        .fan {
+          overflow-x: auto;
+          justify-content: start;
+          scroll-snap-type: x mandatory;
+          padding: 32px 21% 62px;
+          gap: 12%;
+          scrollbar-width: none;
+        }
+        .fan .card {
+          width: 100%;
+          margin: 0;
+          scroll-snap-align: center;
+          --y: 0% !important;
+          --r: -3deg !important;
+          --dr: 0deg !important;
+          --dx: 0px !important;
+        }
+        .fan .card:nth-child(even) {
+          --r: 3deg !important;
+        }
+        .card .scene,
+        .tilt,
+        .tilt:after {
+          border-radius: 5cqw;
+        }
+        .card .tag {
+          bottom: -18px;
+          font-size: 14px;
+        }
+        .card.on {
+          --lift: 0%;
+          --s: 1;
+        }
+        ol {
+          display: block;
+          margin: 24px 0;
+        }
+        li {
+          margin-bottom: 25px;
+        }
+        h3 {
+          font-size: 30px;
+          margin-bottom: 6px;
+        }
+        .details {
+          padding: 32px 0 48px;
+        }
+        .legal {
+          flex-direction: column;
+          align-items: flex-start;
+          font-size: 10px;
+        }
+        .legal nav {
+          gap: 10px 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fan .card,
+        .fan.open .card:not(.on) {
+          --lift: 0%;
+          --s: 1;
+          --dx: 0px !important;
+          --dr: 0deg !important;
+        }
+        .card {
+          cursor: default;
+        }
+        .tilt {
+          transform: none;
+        }
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs id="parts"></defs>
+    </svg>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="poster">
+          <div class="content">
+            <div class="kicker">
+              Your year in code<a
+                href="https://github.com/akdevv/claude-code-wrapped"
+                >GitHub</a
+              >
+            </div>
+            <h1 id="title" aria-label="Claude Code Wrapped 2026">
+              <span class="line" aria-hidden="true"
+                ><span class="w" style="--i: 0">Claude</span>
+                <span class="w" style="--i: 1">Code</span></span
+              >
+              <span class="line" aria-hidden="true"
+                ><span class="wrapped"
+                  ><span class="w">Wrapped</span
+                  ><span class="seal"
+                    ><svg
+                      viewBox="-70 -70 140 140"
+                      id="seal"
+                    ></svg></span></span
+              ></span>
+            </h1>
+            <div class="art">
+              <svg
+                id="hero-mascot"
+                viewBox="-190 -150 380 340"
+                role="img"
+                aria-label="The Claude Code Wrapped mascot, a black sunburst in white gloves and sneakers, typing at a keyboard."
+              ></svg>
+            </div>
+            <p class="pitch">
+              Turn your Claude Code prompts, streaks and late nights into a
+              story you can share.
+            </p>
+            <div
+              class="cta"
+              role="group"
+              aria-label="Install Claude Code Wrapped"
+            >
+              <div class="install">
+                <code id="command"></code>
+                <button class="copy" aria-label="Copy install command">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="8" y="8" width="13" height="13" rx="3" />
+                    <path d="M15 6V5Q15 3 13 3H5Q3 3 3 5V13Q3 15 5 15H6" /></svg
+                  ><span>Copy</span>
+                </button>
+              </div>
+              <button class="prompt" aria-describedby="prompt-help">
+                <i
+                  ><svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z"
+                    /></svg></i
+                ><b>Using an agent?</b> <span>Copy the prompt</span>
+              </button>
+            </div>
+            <span id="prompt-help" class="sr"
+              >Copy instructions for your coding agent.</span
+            >
+            <span role="status" class="sr"></span
+            ><textarea
+              hidden
+              class="manual"
+              readonly
+              aria-label="Copy manually"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <figure class="preview" aria-label="Sample story cards">
+        <figcaption><span class="sample">Sample cards</span></figcaption>
+        <div class="fan"></div>
+      </figure>
+
+      <section class="details">
+        <h2>How it works</h2>
+        <ol>
+          <li>
+            <h3><b>1</b>Install</h3>
+            <p>
+              Paste the command into your terminal or give the prompt to your
+              coding agent.
+            </p>
+          </li>
+          <li>
+            <h3><b>2</b>Run</h3>
+            <p>
+              Type <code>/claude-code-wrapped</code> in Claude Code to generate
+              your recap.
+            </p>
+          </li>
+          <li>
+            <h3><b>3</b>Share</h3>
+            <p>Watch your story and save any card as an image to share.</p>
+          </li>
+        </ol>
+        <aside class="privacy">
+          <h3>Local by design</h3>
+          <p>
+            Everything runs on your machine. The skill reads
+            <code>~/.claude/projects</code> locally and uploads no stats. Your
+            story opens as a local page, and nothing leaves your machine unless
+            you share an image.
+          </p>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="outro">
+      <div class="tape" aria-hidden="true"><i></i></div>
+      <div class="legal">
+        <span class="brand"
+          ><img src="favicon.svg" alt="" width="48" height="48" /><strong
+            >Claude Code <em>Wrapped</em></strong
+          ></span
+        >
+        <nav>
+          <span>Not affiliated with Anthropic</span><a id="repo">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="sample-stats.js"></script>
+    <script src="wrapped-cards.js"></script>
+    <script>
+      (() => {
+        const INSTALL = "npx skills add akdevv/claude-code-wrapped";
+        const $ = (selector) => document.querySelector(selector);
+        // The repo name sits in its own inline-block so the command never breaks inside it.
+        const repository = document.createElement("span");
+        repository.style.display = "inline-block";
+        repository.textContent = INSTALL.split(" ").pop();
+        $("#command").append(
+          INSTALL.slice(0, -repository.textContent.length),
+          repository,
+        );
+        $("#repo").href = "https://github.com/" + repository.textContent;
+        const promptText =
+          "Please install Claude Code Wrapped by running `" +
+          INSTALL +
+          "`, then run /claude-code-wrapped in Claude Code to show me my 2026 recap.";
+        function enableCopy(button, value, message) {
+          const label = button.querySelector("span");
+          const original = label.textContent;
+          const status = $("[role=status]");
+          let timer;
+          button.onclick = async () => {
+            const manual = $(".manual");
+            manual.hidden = true;
+            try {
+              await navigator.clipboard.writeText(value);
+            } catch {
+              manual.value = value;
+              manual.hidden = false;
+              manual.select();
+              let copied = false;
+              try {
+                copied = document.execCommand("copy");
+              } catch {}
+              if (!copied) {
+                manual.onblur = () => {
+                  manual.hidden = true;
+                };
+                status.textContent = "Select and copy the text manually.";
+                return;
+              }
+              manual.hidden = true;
+              button.focus();
+            }
+            label.textContent = "Copied";
+            button.classList.add("done");
+            status.textContent = message;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              button.classList.remove("done");
+              label.textContent = original;
+              if (status.textContent === message) status.textContent = "";
+            }, 1800);
+          };
+        }
+        enableCopy($(".copy"), INSTALL, "Command copied");
+        enableCopy($(".prompt"), promptText, "Prompt copied");
+
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        $("#seal").innerHTML = seal + label(0, 11, "2026", 33, ink, 82);
+
+        function drawHero(f) {
+          const pose = sample("typing", f);
+          $("#hero-mascot").innerHTML =
+            ellipse(0, 172, 112, 11, "#15140f40") +
+            sparkle(142, -98, 15, white) +
+            sparkle(-150, 110, 9, yellow) +
+            at(0, 10, poseRig(pose));
+        }
+
+        // Five sample cards, intro in the middle.
+        const picks = [
+          [1, "Prompts"],
+          [4, "Personality"],
+          [0, "Intro"],
+          [6, "Top genres"],
+          [7, "Heavy lifting"],
+        ];
+        const fan = $(".fan");
+        const live = picks.map(([index, name], i) => {
+          const card = WrappedCards.create(index, window.SAMPLE_STATS);
+          const el = document.createElement("div");
+          el.className = "card";
+          if (!still) el.tabIndex = 0;
+          el.setAttribute("role", still ? "img" : "button");
+          el.setAttribute(
+            "aria-label",
+            (still ? "Sample card: " : "Replay sample card: ") + name,
+          );
+          const tilt = document.createElement("div");
+          tilt.className = "tilt";
+          tilt.append(card.svg);
+          el.append(tilt);
+          el.insertAdjacentHTML(
+            "beforeend",
+            `<span class="tag"><b>${String(index + 1).padStart(2, "0")}</b>${name}</span>`,
+          );
+          fan.append(el);
+          return { el, tilt, card, t: card.duration, i };
+        });
+        let hovered = -1;
+        function setHover(n) {
+          if (n === hovered) return;
+          hovered = n;
+          fan.classList.toggle("open", n >= 0);
+          live.forEach((c) => {
+            const d = c.i - n,
+              on = n >= 0 && !d;
+            c.el.classList.toggle("on", on);
+            // Neighbours slide and lean away from the hovered card, nearest ones most.
+            const push =
+              n < 0 || on ? 0 : Math.sign(d) * (3 - Math.min(Math.abs(d), 2));
+            c.el.style.setProperty("--dx", push * 2.2 + "cqw");
+            c.el.style.setProperty("--dr", push * 2.5 + "deg");
+            if (!on) tiltTo(c, 0.5, 0.5);
+          });
+        }
+        function tiltTo(c, px, py) {
+          // px/py: 0..1 across the card.
+          c.tilt.style.setProperty("--ry", (px - 0.5) * 18 + "deg");
+          c.tilt.style.setProperty("--rx", (0.5 - py) * 14 + "deg");
+          c.tilt.style.setProperty("--mx", px * 100 + "%");
+          c.tilt.style.setProperty("--my", py * 100 + "%");
+        }
+        live.forEach((c) => {
+          if (still) return;
+          c.el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              c.el.click();
+            }
+          });
+          c.el.addEventListener("pointerenter", (e) => {
+            if (e.pointerType !== "touch") setHover(c.i);
+          });
+          c.el.addEventListener("pointermove", (e) => {
+            if (e.pointerType !== "mouse" || hovered !== c.i) return;
+            const b = c.tilt.getBoundingClientRect();
+            tiltTo(
+              c,
+              (e.clientX - b.left) / b.width,
+              (e.clientY - b.top) / b.height,
+            );
+          });
+          c.el.addEventListener("focus", () => setHover(c.i));
+          c.el.addEventListener("click", () => {
+            setHover(c.i);
+            c.t = 0;
+          });
+        });
+        fan.addEventListener("pointerleave", () => setHover(-1));
+        fan.addEventListener("focusout", (e) => {
+          if (!fan.contains(e.relatedTarget)) setHover(-1);
+        });
+
+        // One clock for all art; off-screen work is skipped.
+        let visibleFan = true,
+          visibleHero = true;
+        const watch = new IntersectionObserver((es) =>
+          es.forEach((e) => {
+            if (e.target === fan) visibleFan = e.isIntersecting;
+            else visibleHero = e.isIntersecting;
+          }),
+        );
+        watch.observe(fan);
+        watch.observe($("#hero-mascot"));
+
+        // Idle cards hold their last frame. The hovered card keeps running past its end so only the
+        // mascot moves, and an interrupted replay finishes before freezing.
+        live.forEach((c) => c.card.seek(c.card.duration));
+        drawHero(0);
+        if (!still) {
+          let last = performance.now(),
+            frame = 0;
+          requestAnimationFrame(function tick(now) {
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            frame += dt * 60;
+            if (visibleHero) drawHero(frame);
+            if (visibleFan)
+              live.forEach((c) => {
+                if (c.i !== hovered && c.t >= c.card.duration) return;
+                c.t += dt;
+                c.card.seek(c.t);
+              });
+            requestAnimationFrame(tick);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
