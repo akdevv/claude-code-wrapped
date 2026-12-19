@@ -45,6 +45,10 @@ The card engine lives only in `skills/claude-code-wrapped/wrapped-cards.js`, so 
 
 Requires Node 18 or newer.
 
+## License
+
+[MIT](LICENSE)
+
 ---
 
 Not affiliated with Anthropic.
