@@ -1,1 +1,8 @@
+# Generated from your own Claude Code history: never commit it.
+stats.js
+
 .DS_Store
+
+# Vercel
+.vercel
+dist
