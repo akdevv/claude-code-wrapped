@@ -41,7 +41,7 @@ node skills/claude-code-wrapped/extract.mjs   # writes your stats.js (git-ignore
 python3 -m http.server 8766                  # open /landing/ or /skills/claude-code-wrapped/player.html
 ```
 
-The card engine lives only in `skills/claude-code-wrapped/wrapped-cards.js`, so edit it there. If your host doesn't follow symlinks, copy it into `landing/` when you deploy.
+The card engine lives only in `skills/claude-code-wrapped/wrapped-cards.js`, so edit it there. The landing page deploys to Vercel; `vercel.json` copies `landing/` with the symlink resolved.
 
 Requires Node 18 or newer.
 
